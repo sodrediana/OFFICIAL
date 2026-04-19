@@ -15,19 +15,19 @@ const PLATFORMS = {
 function buildSheetUrl(platformKey) {
   const plat = PLATFORMS[platformKey];
   if (!plat) return null;
-  return `https://docs.google.com/spreadsheets/d/${SHEET_ID}/pub?output=csv&gid=${plat.gid}`;
+  return `https://docs.google.com/spreadsheets/d/e/2PACX-1vQrQ4a3mTLJr_pC23RDcM4rKJT9e-AAR-6x7wdG3d1pJTzjElwdK9qf6p3IyDG-Uw/pubhtml?gid=2082836737&single=true`;
 }
 
 function buildAlternateSheetUrl(platformKey) {
   const plat = PLATFORMS[platformKey];
   if (!plat) return null;
-  return `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${plat.gid}`;
+  return `https://docs.google.com/spreadsheets/d/e/2PACX-1vQrQ4a3mTLJr_pC23RDcM4rKJT9e-AAR-6x7wdG3d1pJTzjElwdK9qf6p3IyDG-Uw/pubhtml?gid=2082836737&single=true`;
 }
 
 function buildExportSheetUrl(platformKey) {
   const plat = PLATFORMS[platformKey];
   if (!plat) return null;
-  return `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${plat.gid}`;
+  return `https://docs.google.com/spreadsheets/d/e/2PACX-1vQrQ4a3mTLJr_pC23RDcM4rKJT9e-AAR-6x7wdG3d1pJTzjElwdK9qf6p3IyDG-Uw/pubhtml?gid=2082836737&single=true`;
 }
 
 const PRODUCT_GRID = document.getElementById("grade-principal");
@@ -121,7 +121,7 @@ const PLATFORM_INFO = {
 async function testSheetConnectivity() {
   debugLog("🧪 Testando conectividade da planilha...");
 
-  const testUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/pub?output=csv&gid=${PLATFORMS.vitrine.gid}`;
+  const testUrl = `https://docs.google.com/spreadsheets/d/e/2PACX-1vQrQ4a3mTLJr_pC23RDcM4rKJT9e-AAR-6x7wdG3d1pJTzjElwdK9qf6p3IyDG-Uw/pubhtml?gid=2082836737&single=true`;
   debugLog(`🔗 URL de teste: ${testUrl}`);
 
   try {
@@ -186,7 +186,7 @@ async function testSheetConnectivity() {
 async function checkSheetSharing() {
   debugLog("🔐 Testando compartilhamento público...");
 
-  const altUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${PLATFORMS.vitrine.gid}`;
+  const altUrl = `https://docs.google.com/spreadsheets/d/e/2PACX-1vQrQ4a3mTLJr_pC23RDcM4rKJT9e-AAR-6x7wdG3d1pJTzjElwdK9qf6p3IyDG-Uw/pubhtml?gid=2082836737&single=true`;
   debugLog(`🔗 URL alternativa: ${altUrl}`);
 
   try {
