@@ -1,0 +1,186 @@
+ABA 1: INSTRUÇÕES RÁPIDAS PARA INICIANTES
+WHAT,WHERE,WHY,HOW TO CHANGE,EXAMPLE
+Alterar título da página,Tag HTML <title> (linha 1-50),Aparece na aba do navegador,Procure <title>Ter Saúde</title> e mude o texto,"<title>Minha Loja Premium</title>"
+Alterar logo/cabeçalho,Tag HTML <h1> (linha ~1190),Aparece no topo do site,Procure <h1>Ter Saúde e Sabedoria</h1> e mude,"<h1>Bem-vindo à Minha Loja</h1>"
+Adicionar novo produto,Seção fallbackProducts() (linha ~2114),Aumenta variedade de itens,Copie um produto inteiro e mude os dados,Ver ABA 3
+Editar preço de um produto,Campo "price": dentro do produto,Atualiza valor mostrado no site,Procure "price": "R$ 99,90" e mude,""price": "R$ 79,90""
+Editar link de afiliado,Campo "link": dentro do produto,Muda para onde clique vai levar,Procure "link": "https://..." e mude a URL,""link": "https://seu-novo-link.com""
+Adicionar categoria nova,Dentro de CATEGORY_LABELS (linha ~1600),Cria novo filtro de categoria,Adicione nova linha antes do },"eletronicos: ""📱 Eletrônicos"""
+Alterar cor principal,--verde-medio: (linha ~2),Muda cores do site,Procure --verde-medio: #2d5f4c e mude a cor,--verde-medio: #1e40af (azul)
+Mostrar desconto,Campos "price" e "priceOld" do produto,Mostra preço antigo riscado,Preencha ambos os campos,""priceOld": ""R$ 149,90"""
+Adicionar "NOVO!" no produto,Campo "badge": do produto,Destaca produtos novos,Mude "badge": "" para "badge": "NOVO!",""badge": "NOVO!""
+Editar texto de frete,Campo "shippingTag": do produto,Mostra informação de frete,Procure "shippingTag": e mude o texto,""shippingTag": ""📦 Frete em 24h"""
+
+ABA 2: ONDE ENCONTRAR CADA COISA NO HTML
+ITEM,LINHA APROXIMADA,SEÇÃO DO ARQUIVO,O QUE ESTÁ LÁ
+Título do site,1-50,<head> e <title>,Nome que aparece na aba do navegador
+Logo/cabeçalho,~1190,<header> e <h1>,Título principal do site
+Menu de categorias,~1200,<nav>,Botões de filtro de categorias
+Botões de plataformas,~1212,<nav>,Botões para Amazon/Shopee/Mercado Livre
+Grid de produtos,~1306,<main>,Área onde os produtos são exibidos
+Variáveis de configuração,~1550-1610,JavaScript,Cores e nomes (CATEGORY_LABELS e PLATFORM_INFO)
+Lista de produtos,~2114,JavaScript - fallbackProducts(),Todos os produtos do site
+Função de renderização,~1976,JavaScript - renderProducts(),Como os produtos aparecem no site
+Filtro de categoria,~2245,JavaScript - filtrarProdutos(),Lógica do filtro de categorias
+Filtro de plataforma,~2258,JavaScript - filtrarPorPlataforma(),Lógica do filtro de plataforma
+Cores do site,:root { ... },CSS (linhas 1-50),Todas as cores usadas no site
+Títulos e fonts,@media,CSS,Como o texto é formatado
+
+ABA 3: COMO ADICIONAR UM NOVO PRODUTO - PASSO A PASSO
+PASSO,AÇÃO,EXEMPLO DO CÓDIGO
+1,Encontre a função "fallbackProducts()",function fallbackProducts() {
+2,Localize o último produto da lista,... { id: "P6" ... } },
+3,Coloque o cursor ANTES do "];" final,},
+4,Adicione uma vírgula se não tiver,  }, ← adicione vírgula aqui
+5,Pressione Enter para criar nova linha,
+6,Copie este template INTEIRO:,"{ id: ""P7"", name: ""Meu Novo Produto"", category: ""saude"", price: ""R$ 99,90"", priceOld: ""R$ 149,90"", link: ""https://seu-link.com"", bestPlatform: ""amazon"", platformLabel: ""Compra via Amazon"", badge: ""-30%"", image: ""https://via.placeholder.com/250x250/2d5f4c/ffffff?text=Novo+Produto"", soldText: ""Mais vendidos"", shippingTag: ""✅ Frete Grátis"" },"
+7,Cole dentro de fallbackProducts(),"Dentro de function fallbackProducts() { ... }"
+8,Altere os valores para: id (diferente) nome categoria preço link plataforma badge,Ver coluna VALORES A MUDAR
+9,Salve o arquivo,Ctrl + S
+10,Recarregue a página no navegador,F5 ou Ctrl+F5
+
+VALORES A MUDAR EM CADA PRODUTO,VALORES VÁLIDOS,EXEMPLO
+id,Qualquer número diferente (P1 P2 P3...),P99
+name,Qualquer texto (nome do produto),Samsung Galaxy S23
+category,saude | beleza | fitness | alimentos | outros | eletronicos,beleza
+price,Formato: R$ XX,XX,R$ 1.299,90
+priceOld,Deixe vazio "" ou formato: R$ XX,XX,R$ 1.999,90
+link,Qualquer URL HTTPS válida,https://amzn.to/3OJvixx
+bestPlatform,amazon | shopee | mercadolivre | aliexpress | hotmart | kiwify,shopee
+platformLabel,Qualquer texto,Compra via Shopee
+badge,Deixe "" (vazio) ou use -XX% ou NOVO!,-45%
+image,URL HTTPS válida ou placeholder,https://via.placeholder.com/250x250/1e40af/ffffff?text=Samsung
+soldText,Qualquer texto,🔥 80% vendidos!
+shippingTag,Qualquer texto com emoji,📦 Frete Grátis em SP
+
+ABA 4: COMO CRIAR NOVAS CATEGORIAS
+PASSO,AÇÃO,EXEMPLO
+1,Procure CATEGORY_LABELS = {,const CATEGORY_LABELS = {
+2,Veja a lista atual,"todos: ""🏪 Todos"" saude: ""💊 Saúde"" beleza: ""💄 Beleza"""
+3,Antes do fechamento } adicione nova linha,
+4,Digite o novo nome (sem espaços): emoji "Rótulo",eletronicos: "📱 Eletrônicos"
+5,Coloque uma vírgula ao final,eletronicos: "📱 Eletrônicos",
+6,Use este nome em produtos (campo category),{ id: "P1" category: "eletronicos" ... }
+7,Salve e recarregue,Ctrl+S depois F5
+
+CATEGORIAS EXISTENTES,EMOJI,CAMPO PARA USAR
+Todos,🏪,todos
+Saúde,💊,saude
+Beleza,💄,beleza
+Fitness,🏋️,fitness
+Alimentos,🥗,alimentos
+Outros,🧩,outros
+NOVA OPÇÃO,📱,eletronicos (exemplo)
+
+ABA 5: COMO CRIAR NOVAS PLATAFORMAS
+PASSO,AÇÃO,EXEMPLO
+1,Procure PLATFORM_INFO = {,const PLATFORM_INFO = {
+2,Veja as plataformas atuais,"amazon: { label: ""Compra via Amazon"" ... }"
+3,Antes do } adicione a nova,meusite: { label: "Compra via Meu Site" className: "meusite" }
+4,Procure <!-- FILTROS POR PLATAFORMA --> (~linha 1212),
+5,Antes do </nav> adicione um novo botão,"<button class=""menu-item filtro-plataforma"" data-plat=""meusite"" onclick=""filtrarPorPlataforma('meusite')"" title=""Produtos Meu Site"">🌐 Meu Site</button>"
+6,Use esta plataforma em produtos (bestPlatform),{ id: "P1" bestPlatform: "meusite" ... }
+7,Salve e recarregue,Ctrl+S depois F5
+
+PLATAFORMAS EXISTENTES,LABEL,CLASSE,CÓDIGO DO BOTÃO
+Amazon,Compra via Amazon,amazon,amazôn
+Shopee,Compra via Shopee,shopee,shopee
+Mercado Livre,Compra via Mercado Livre,mercadolivre,mercadolivre
+AliExpress,Compra via AliExpress,aliexpress,aliexpress
+Hotmart,Compra via Hotmart,hotmart,hotmart
+Kiwify,Compra via Kiwify,kiwify,kiwify
+Google Play,Compra via Google Play,google,google
+Kobo,Compra via Kobo,kobo,kobo
+Eduzz,Compra via Eduzz,eduzz,eduzz
+Monetizze,Compra via Monetizze,monetizze,monetizze
+
+ABA 6: COMO EDITAR CORES DO SITE
+SEÇÃO,LOCAL,COR HEX,ONDE ALTERAR
+Cor principal (verde),--verde-medio,#2d5f4c,Procure :root { ... } (linhas 1-50)
+Cor escura,--verde-escuro,#1a3a2e,Mesma seção :root
+Cor clara,--verde-claro,#4a8b76,Mesma seção :root
+Branco,--branco,#ffffff,Mesma seção :root
+Cinza claro,--cinza-claro,#f5f5f5,Mesma seção :root
+Cinza escuro,--cinza-escuro,#333333,Mesma seção :root
+Amarelo,--amarelo,#fbbf24,Mesma seção :root
+Vermelho,--vermelho,#dc2626,Mesma seção :root
+
+CORES POPULARES PARA USAR,HEX CODE,NOME
+Azul,#1e40af,Azul escuro
+Azul claro,#3b82f6,Azul vibrante
+Verde,#16a34a,Verde claro
+Roxo,#a855f7,Roxo
+Rosa,#ec4899,Rosa
+Laranja,#f97316,Laranja
+Vermelho,#dc2626,Vermelho
+Preto,#000000,Preto
+Para alterar uma cor:,Procure : --nome-cor: #XXXXXX,ONDE XXXXXX é o código HEX da cor desejada
+
+ABA 7: COMO EDITAR IMAGENS DOS PRODUTOS
+TIPO DE IMAGEM,EXEMPLO,COMO ALTERAR,VANTAGEM,DESVANTAGEM
+Placeholder genérica,https://via.placeholder.com/250x250/2d5f4c/ffffff?text=Produto,Mude a cor e o texto,Muito rápido simples,Não parece profissional
+Imagem real hospedada,https://imgur.com/abc123.jpg,Use URL válida de uma imagem,Parece profissional,Precisa hospedar em algum lugar
+Google Drive compartilhado,https://drive.google.com/uc?id=...,Upload a imagem e pegue ID,Fácil e gratuito,Pode ser lento
+Cloudinary,https://res.cloudinary.com/...,Coloque na nuvem deles,Muito bom (CDN),Requer cadastro
+
+COMO MUDAR PLACEHOLDER:,ESTRUTURA,EXEMPLO
+Mudar cor de fundo,/cor_fundo/cor_texto/,#2d5f4c/ffffff = verde com texto branco
+Mudar cor do texto,url?text=Seu+Texto,text=Whey+Protein (sem espaços use +)
+Exemplo cor azul com branco,250x250/1e40af/ffffff,https://via.placeholder.com/250x250/1e40af/ffffff?text=Novo+Produto
+
+ABA 8: COMO ADICIONAR DESCONTO E BADGES
+ITEM,CAMPO NO CÓDIGO,EXEMPLO DE VALOR,O QUE APARECE NO SITE
+Desconto visível,badge,"-30%",Etiqueta vermelha com -30%
+Novo produto,badge,"NOVO!",Etiqueta azul com NOVO!
+Sem badge,badge,""",Nada aparece
+Preço antigo,priceOld,"R$ 149,90",Preço riscado (descontado)
+Preço atual,price,"R$ 99,90",Preço em destaque (novo valor)
+Quanto foi vendido,soldText,"🔥 75% vendidos!",Texto embaixo da imagem
+Frete,shippingTag,"✅ Frete Grátis",Tag verde no rodapé do card
+
+EXEMPLO DE PRODUTO COM DESCONTO:,CÓDIGO,
+Um produto completo,"""id"": ""P1"",  ""name"": ""Whey Protein 900g"",  ""category"": ""saude"",  ""price"": ""R$ 99,90"",  ""priceOld"": ""R$ 149,90"",  ""badge"": ""-33%"",  ""soldText"": ""🔥 75% vendidos!"",  ""shippingTag"": ""✅ Frete Grátis"",",
+
+ABA 9: ERROS COMUNS E SOLUÇÕES
+ERRO,O QUE ACONTECE,CAUSA PROVÁVEL,COMO CONSERTAR
+Produtos não aparecem,Seção vazia sem nada,Erro de sintaxe em JSON,Verifique se cada produto tem vírgula no final (menos o último)
+Botões não aparecem,Filtros sumiram,Chaves desbalanceadas {} ou,Procure CATEGORY_LABELS e PLATFORM_INFO e verifique se têm fechamento }
+Página branca,Nada carrega,Erro crítico de JavaScript,Abra Console F12 e veja a mensagem de erro
+Colores não mudam,Cor não altera,Sintaxe de cor errada,Verifique se tem # e 6 caracteres (#abc123)
+Links não funcionam,"Erro 404 ou Página não encontrada",URL errada ou sem https://,Corrija para URL completa com https://
+Imagem quebrada,Ícone de erro da imagem,URL da imagem inválida,Teste a URL em novo navegador
+Texto cortado,Letras saem da tela,Classes CSS alteradas,Não mude os nomes das classes (classes definem tamanho)
+
+COMO ABRIR CONSOLE DE ERRO (F12):,PASSO,
+Abrir console para ver erros,1. Pressione F12,
+,2. Vá na aba "Console",
+,3. Procure por mensagens em vermelho,
+,4. Copie a mensagem de erro para saber o que está errado
+
+ABA 10: BACKUP E SEGURANÇA
+TAREFA,PASSO 1,PASSO 2,PASSO 3,RESULTADO
+Fazer backup do arquivo,Clique direito no arquivo,Copie,Cole no mesmo local e renomeie para "_BACKUP",Arquivo original protegido
+Reverter mudanças erradas,Abra o arquivo BACKUP,Copie todo conteúdo,Cole para substituir o arquivo com erro,Restaura versão anterior
+Restaurar original,Se não tem backup clique direito no arquivo,Procure por versão anterior,Ou delete e baixe versão original novamente,Get back to working state
+
+ABA 11: CHECKLIST ANTES DE PUBLICAR
+VERIFICAR,FEITO?,AÇÃO SE NÃO FIZER
+Salvei o arquivo (Ctrl+S)?,Sim/Não,Salve imediatamente
+Recarreguei a página (F5)?,Sim/Não,Recarregue para ver mudanças
+Todos os produtos aparecem?,Sim/Não,Verifique sintaxe JSON
+Filtros funcionam (clique nos botões)?,Sim/Não,Verifique CATEGORY_LABELS e PLATFORM_INFO
+Os links abrem corretamente?,Sim/Não,Teste cada link clicando
+As imagens carregam?,Sim/Não,Verifique URLs das imagens
+As cores estão boas?,Sim/Não,Ajuste em :root { ... }
+Fiz backup do original?,Sim/Não,Copie versão atual com nome BACKUP
+
+ABA 12: CONTACT & QUICK REFERENCE
+DÚVIDA,RESPOSTA,ONDE PROCURAR
+Posso usar Copiar/Colar?,Sim! Use Ctrl+C e Ctrl+V,Editor de texto
+Quantos produtos posso adicionar?,Ilimitados,Em fallbackProducts()
+Preciso de programador?,Não! Use este guia,Este documento
+O que fazer se quebrou?,Use o BACKUP,Seu arquivo _BACKUP.html
+Como voltar ao original?,Delete e restaure cópia original,Sua pasta de arquivos
+Que editor devo usar?,Notepad++ é melhor que Notepad,Baixe em notepad-plus-plus.org
+Como testar mudanças?,Salve (Ctrl+S) e recarregue (F5),No navegador
+Posso vender com este site?,Sim! É totalmente seu,Use à vontade
