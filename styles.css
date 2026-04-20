@@ -9,6 +9,22 @@
   box-sizing: border-box;
 }
 
+/* PREVINIR SELEÇÃO DE TEXTO NO SITE TODO */
+* {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+/* PERMITIR SELEÇÃO APENAS EM CAMPOS DE TEXTO */
+input, textarea, [contenteditable] {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+  user-select: text;
+}
+
 /* CORES PRINCIPAIS - Mude aqui se quiser mudar o site todo */
 :root {
   --verde-floresta: #1b4d3e;

@@ -517,17 +517,39 @@
         font-size: 10px;
         padding: 8px;
         border-radius: 4px;
-        max-width: 250px;
-        max-height: 200px;
+        max-width: 280px;
+        max-height: 220px;
         overflow-y: auto;
         z-index: 99999;
         display: none;
         line-height: 1.4;
-        border: 1px solid #0f0;
+        border: 2px solid #0f0;
+        box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
       "
     >
-      <div style="color: #0f0; margin-bottom: 4px; font-weight: bold">🐛 DEBUG (triplo-clique para fechar)</div>
-      <button onclick="location.reload()" style="width: 100%; padding: 4px; margin-bottom: 4px; background: #0f0; color: #000; border: none; border-radius: 2px; cursor: pointer; font-weight: bold; font-size: 9px">🔄 RECARREGAR</button>
+      <div style="color: #0f0; margin-bottom: 4px; font-weight: bold; font-size: 11px">
+        🐛 DEBUG PANEL
+      </div>
+      <div style="color: #ff0; margin-bottom: 4px; font-size: 9px">
+        💡 Triplo-clique para fechar
+      </div>
+      <button
+        onclick="location.reload()"
+        style="
+          width: 100%;
+          padding: 4px;
+          margin-bottom: 4px;
+          background: #0f0;
+          color: #000;
+          border: none;
+          border-radius: 2px;
+          cursor: pointer;
+          font-weight: bold;
+          font-size: 9px;
+        "
+      >
+        🔄 RECARREGAR SITE
+      </button>
       <div id="debug-content" style="max-height: 140px; overflow-y: auto"></div>
     </div>
   </body>

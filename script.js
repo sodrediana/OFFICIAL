@@ -18,7 +18,7 @@ const PLATFORMS = {
 // Adicionar timestamp para cache busting (forçar leitura atualizada)
 function getCachebustedUrl(baseUrl) {
   const timestamp = new Date().getTime();
-  const separator = baseUrl.includes('?') ? '&' : '?';
+  const separator = baseUrl.includes("?") ? "&" : "?";
   return `${baseUrl}${separator}t=${timestamp}`;
 }
 
@@ -68,6 +68,16 @@ function debugLog(message) {
   }
 }
 
+// Inicializar painel de debug com mensagem de boas-vindas
+function initDebugPanel() {
+  if (DEBUG_CONTENT) {
+    DEBUG_CONTENT.innerHTML = `
+      <div style="color: #0ff; margin-bottom: 4px">🚀 Debug iniciado!</div>
+      <div style="color: #fff; font-size: 8px">Aguarde carregamento da planilha...</div>
+    `;
+  }
+}
+
 // Verificar se os botões de plataforma existem na inicialização
 function checkPlatformButtons() {
   const platformButtons = document.querySelectorAll(".filtro-plataforma");
@@ -88,6 +98,8 @@ function checkPlatformButtons() {
 // Mostrar painel de debug com triplo-clique
 document.addEventListener("click", (e) => {
   if (e.detail === 3 && DEBUG_PANEL) {
+    e.preventDefault(); // Previne seleção de texto
+    e.stopPropagation(); // Para propagação do evento
     DEBUG_PANEL.style.display =
       DEBUG_PANEL.style.display === "block" ? "none" : "block";
   }
@@ -224,6 +236,7 @@ async function checkSheetSharing() {
 }
 
 window.addEventListener("DOMContentLoaded", () => {
+  initDebugPanel(); // Inicializar painel de debug
   loadProductsFromSheet();
 });
 
@@ -244,116 +257,125 @@ async function loadProductsFromSheet() {
   // Verificar se os botões de plataforma estão presentes
   checkPlatformButtons();
 
-  // Testar conectividade da planilha primeiro
-  await testSheetConnectivity();
-
-  showLoading();
+  showLoading("🔄 Carregando produtos da planilha...");
   try {
+    debugLog("📊 Tentando carregar da planilha...");
     const products = await fetchSheetData();
-    const items = products.length ? products : fallbackProducts();
-    debugLog(`✅ Produtos carregados: ${items.length}`);
-    
+    debugLog(`✅ Planilha carregada com sucesso! ${products.length} produtos`);
+
     // Armazenar produtos globalmente
-    allLoadedProducts = items;
-    
-    renderProducts(items);
-    renderCategoryMenu(items);
-  } catch (error) {
-    debugLog(`❌ Erro ao carregar: ${error.message}`);
-    showLoading("Erro ao carregar a planilha. Usando produtos padrão.");
-    const items = fallbackProducts();
-    debugLog(`📋 Usando produtos padrão: ${items.length}`);
-    
-    // Armazenar produtos globalmente
-    allLoadedProducts = items;
-    
-    renderProducts(items);
-    renderCategoryMenu(items);
-  } finally {
+    allLoadedProducts = products;
+
+    renderProducts(products);
+    renderCategoryMenu(products);
     hideLoading();
+  } catch (error) {
+    debugLog(`❌ Erro na planilha: ${error.message}`);
+    debugLog("📋 Usando produtos padrão como fallback...");
+
+    showLoading("⚠️ Planilha indisponível. Carregando produtos padrão...");
+    const items = fallbackProducts();
+
+    // Armazenar produtos globalmente
+    allLoadedProducts = items;
+
+    renderProducts(items);
+    renderCategoryMenu(items);
+
+    setTimeout(() => {
+      hideLoading();
+      // Mostrar aviso ao usuário
+      if (PRODUCT_LOADING) {
+        PRODUCT_LOADING.textContent = "⚠️ Usando produtos padrão (planilha offline)";
+        PRODUCT_LOADING.style.display = "block";
+        PRODUCT_LOADING.style.color = "#ff6b35";
+        setTimeout(() => PRODUCT_LOADING.style.display = "none", 5000);
+      }
+    }, 2000);
   }
 }
 
 async function fetchSheetData() {
+  debugLog("🔍 Iniciando fetchSheetData...");
+
   if (window.location.protocol === "file:") {
     const error = "Protocolo file:// não permitido. Use um servidor HTTP.";
     debugLog(`❌ ${error}`);
     throw new Error(error);
   }
 
-  debugLog(
-    `📡 Conectando a Google Sheets... ID: ${SHEET_ID.substring(0, 10)}...`,
-  );
-  const allProducts = [];
+  debugLog(`📡 Tentando conectar ao Google Sheets...`);
 
-  // Carregar apenas da aba VitrineSite
-  const platformKey = "vitrine";
-  try {
-    let url = buildExportSheetUrl(platformKey);
-    debugLog(`🔗 URL tentativa 1 (export): ${url}`);
-    let response = await fetch(url);
-    if (!response.ok) {
-      debugLog(
-        `⚠️ export CSV falhou (${response.status}: ${response.statusText}). Tentando gviz...`,
-      );
-      url = buildAlternateSheetUrl(platformKey);
-      debugLog(`🔗 URL tentativa 2 (gviz): ${url}`);
-      response = await fetch(url);
+  // Tentar URLs em ordem de prioridade
+  const urlsToTry = [
+    {
+      name: "Pub CSV",
+      url: `https://docs.google.com/spreadsheets/d/e/${SHEET_ID}/pub?gid=2082836737&single=true&output=csv&t=${new Date().getTime()}`
+    },
+    {
+      name: "Export CSV",
+      url: `https://docs.google.com/spreadsheets/d/e/${SHEET_ID}/pub?gid=2082836737&single=true&output=csv&t=${new Date().getTime()}`
+    },
+    {
+      name: "GViz CSV",
+      url: `https://docs.google.com/spreadsheets/d/e/${SHEET_ID}/pub?gid=2082836737&single=true&output=csv&t=${new Date().getTime()}`
     }
+  ];
 
-    if (!response.ok) {
-      debugLog(
-        `⚠️ gviz CSV falhou (${response.status}: ${response.statusText}). Tentando pub...`,
-      );
-      url = buildSheetUrl(platformKey);
-      debugLog(`🔗 URL tentativa 3 (pub): ${url}`);
-      response = await fetch(url);
+  for (const urlConfig of urlsToTry) {
+    try {
+      debugLog(`🔗 Tentando ${urlConfig.name}: ${urlConfig.url.substring(0, 80)}...`);
+
+      const response = await fetch(urlConfig.url, {
+        method: 'GET',
+        mode: 'cors',
+        cache: 'no-cache'
+      });
+
+      debugLog(`📊 Status ${urlConfig.name}: ${response.status} ${response.statusText}`);
+
+      if (response.ok) {
+        const text = await response.text();
+        debugLog(`✅ ${urlConfig.name} funcionou! ${text.length} bytes recebidos`);
+
+        if (text.length > 10) {
+          const products = parseSheetCsv(text, "vitrine");
+          debugLog(`📦 Produtos parseados: ${products.length}`);
+          return products;
+        } else {
+          debugLog(`⚠️ CSV muito pequeno, tentando próxima URL...`);
+          continue;
+        }
+      } else {
+        debugLog(`❌ ${urlConfig.name} falhou: ${response.status}`);
+      }
+    } catch (error) {
+      debugLog(`💥 Erro em ${urlConfig.name}: ${error.message}`);
     }
-
-    if (!response.ok) {
-      debugLog(
-        `❌ Todas as URLs falharam. Status: ${response.status} ${response.statusText}`,
-      );
-      throw new Error(`Erro HTTP ${response.status}: ${response.statusText}`);
-    }
-
-    const text = await response.text();
-    debugLog(`📥 CSV recebido: ${text.length} bytes`);
-
-    if (text.length < 10) {
-      debugLog(`⚠️ CSV muito pequeno, pode estar vazio ou com erro`);
-      debugLog(`📄 Conteúdo: "${text.substring(0, 100)}..."`);
-    }
-
-    const platformProducts = parseSheetCsv(text, platformKey);
-    allProducts.push(...platformProducts);
-    debugLog(`✅ Produtos da ${platformKey}: ${platformProducts.length}`);
-  } catch (err) {
-    debugLog(`❌ Erro vitrine: ${err.message}`);
-    throw err; // Re-throw para usar fallback
   }
 
-  if (allProducts.length === 0) {
-    debugLog("⚠️ Nenhum produto na planilha, usando padrão");
-    return fallbackProducts();
-  }
-
-  return allProducts;
+  debugLog("❌ Todas as URLs falharam, usando produtos padrão");
+  throw new Error("Não foi possível carregar dados da planilha");
 }
 
 function parseSheetCsv(csvText, platformKey) {
+  debugLog(`🔍 Iniciando parsing do CSV (${csvText.length} chars)...`);
+
   const delimiter = detectCsvDelimiter(csvText);
   debugLog(`🧾 Delimitador CSV detectado: ${delimiter}`);
+
   const rows = csvText
     .trim()
     .split(/\r?\n/)
     .map((line) => parseCsvLine(line, delimiter));
 
+  debugLog(`📊 Total de linhas no CSV: ${rows.length}`);
+
   let headerRowFound = false;
   let headers = [];
   const products = [];
 
-  rows.forEach((row) => {
+  rows.forEach((row, index) => {
     const normalizedText = row.map((cell) =>
       String(cell || "")
         .trim()
@@ -371,6 +393,7 @@ function parseSheetCsv(csvText, platformKey) {
     if (isHeaderRow) {
       headers = row.map((cell) => String(cell || "").trim());
       headerRowFound = true;
+      debugLog(`📋 Cabeçalhos encontrados na linha ${index + 1}: ${headers.join(", ")}`);
       return;
     }
 
@@ -392,9 +415,11 @@ function parseSheetCsv(csvText, platformKey) {
     const normalized = normalizeProductRow(item, platformKey);
     if (normalized) {
       products.push(normalized);
+      debugLog(`✅ Produto ${products.length} parseado: ${normalized.name}`);
     }
   });
 
+  debugLog(`📦 Total de produtos parseados: ${products.length}`);
   return dedupeProducts(products);
 }
 
@@ -636,7 +661,7 @@ function renderCategoryMenu(products) {
   // Remove apenas botões de CATEGORIA (data-cat) que não sejam "todos" e não foram adicionados antes
   // Verifica se já foram adicionados olhando para um atributo especial
   CATEGORY_MENU.querySelectorAll(
-    ".menu-item[data-cat]:not([data-plat])"
+    ".menu-item[data-cat]:not([data-plat])",
   ).forEach((button) => {
     if (button.dataset.cat !== "todos" && button.dataset.auto === "true") {
       button.remove();
@@ -858,7 +883,7 @@ function applyFilters() {
   document.querySelectorAll(".card-produto").forEach((card) => {
     const cardCategory = card.dataset.cat || "";
     const cardPlatform = card.dataset.plat || "";
-    
+
     const matchesCategory =
       currentCategoryFilter === "todos" ||
       cardCategory === currentCategoryFilter;
