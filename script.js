@@ -7,27 +7,40 @@
 // O site carrega dados da aba VitrineSite (gid=2082836737)
 const SHEET_ID = "1xpEKCC0mys0FEZqeAue0f_Q6ObMStz1S";
 
+// Armazenar produtos globalmente para evitar recarregar
+let allLoadedProducts = [];
+
 // Configuração de publicação da aba VitrineSite
 const PLATFORMS = {
   vitrine: { name: "VitrineSite", gid: 2082836737 },
 };
 
+// Adicionar timestamp para cache busting (forçar leitura atualizada)
+function getCachebustedUrl(baseUrl) {
+  const timestamp = new Date().getTime();
+  const separator = baseUrl.includes('?') ? '&' : '?';
+  return `${baseUrl}${separator}t=${timestamp}`;
+}
+
 function buildSheetUrl(platformKey) {
   const plat = PLATFORMS[platformKey];
   if (!plat) return null;
-  return `https://docs.google.com/spreadsheets/d/e/2PACX-1vQrQ4a3mTLJr_pC23RDcM4rKJT9e-AAR-6x7wdG3d1pJTzjElwdK9qf6p3IyDG-Uw/pub?gid=2082836737&single=true&output=csv`;
+  const url = `https://docs.google.com/spreadsheets/d/e/2PACX-1vQrQ4a3mTLJr_pC23RDcM4rKJT9e-AAR-6x7wdG3d1pJTzjElwdK9qf6p3IyDG-Uw/pub?gid=2082836737&single=true&output=csv`;
+  return getCachebustedUrl(url);
 }
 
 function buildAlternateSheetUrl(platformKey) {
   const plat = PLATFORMS[platformKey];
   if (!plat) return null;
-  return `https://docs.google.com/spreadsheets/d/e/2PACX-1vQrQ4a3mTLJr_pC23RDcM4rKJT9e-AAR-6x7wdG3d1pJTzjElwdK9qf6p3IyDG-Uw/pub?gid=2082836737&single=true&output=csv`;
+  const url = `https://docs.google.com/spreadsheets/d/e/2PACX-1vQrQ4a3mTLJr_pC23RDcM4rKJT9e-AAR-6x7wdG3d1pJTzjElwdK9qf6p3IyDG-Uw/pub?gid=2082836737&single=true&output=csv`;
+  return getCachebustedUrl(url);
 }
 
 function buildExportSheetUrl(platformKey) {
   const plat = PLATFORMS[platformKey];
   if (!plat) return null;
-  return `https://docs.google.com/spreadsheets/d/e/2PACX-1vQrQ4a3mTLJr_pC23RDcM4rKJT9e-AAR-6x7wdG3d1pJTzjElwdK9qf6p3IyDG-Uw/pub?gid=2082836737&single=true&output=csv`;
+  const url = `https://docs.google.com/spreadsheets/d/e/2PACX-1vQrQ4a3mTLJr_pC23RDcM4rKJT9e-AAR-6x7wdG3d1pJTzjElwdK9qf6p3IyDG-Uw/pub?gid=2082836737&single=true&output=csv`;
+  return getCachebustedUrl(url);
 }
 
 const PRODUCT_GRID = document.getElementById("grade-principal");
@@ -239,6 +252,10 @@ async function loadProductsFromSheet() {
     const products = await fetchSheetData();
     const items = products.length ? products : fallbackProducts();
     debugLog(`✅ Produtos carregados: ${items.length}`);
+    
+    // Armazenar produtos globalmente
+    allLoadedProducts = items;
+    
     renderProducts(items);
     renderCategoryMenu(items);
   } catch (error) {
@@ -246,6 +263,10 @@ async function loadProductsFromSheet() {
     showLoading("Erro ao carregar a planilha. Usando produtos padrão.");
     const items = fallbackProducts();
     debugLog(`📋 Usando produtos padrão: ${items.length}`);
+    
+    // Armazenar produtos globalmente
+    allLoadedProducts = items;
+    
     renderProducts(items);
     renderCategoryMenu(items);
   } finally {
@@ -612,12 +633,12 @@ function renderProducts(products) {
 function renderCategoryMenu(products) {
   if (!CATEGORY_MENU) return;
 
-  // Remove apenas botões de CATEGORIA (data-cat) que não sejam "todos"
-  // NÃO remove botões de plataforma (.filtro-plataforma)
+  // Remove apenas botões de CATEGORIA (data-cat) que não sejam "todos" e não foram adicionados antes
+  // Verifica se já foram adicionados olhando para um atributo especial
   CATEGORY_MENU.querySelectorAll(
-    ".menu-item[data-cat]:not([data-plat])",
+    ".menu-item[data-cat]:not([data-plat])"
   ).forEach((button) => {
-    if (button.dataset.cat !== "todos") {
+    if (button.dataset.cat !== "todos" && button.dataset.auto === "true") {
       button.remove();
     }
   });
@@ -650,7 +671,7 @@ function renderCategoryMenu(products) {
     .sort(([a], [b]) => a.localeCompare(b, "pt-BR"))
     .map(
       ([key, label]) =>
-        `<button type="button" class="menu-item" data-cat="${escapeHtml(key)}" onclick="filtrarProdutos('${escapeHtml(key)}')">\n      ${escapeHtml(label)}\n    </button>`,
+        `<button type="button" class="menu-item" data-cat="${escapeHtml(key)}" data-auto="true" onclick="filtrarProdutos('${escapeHtml(key)}')">\n      ${escapeHtml(label)}\n    </button>`,
     )
     .join("\n    ");
 
@@ -835,12 +856,15 @@ function fallbackProducts() {
 function applyFilters() {
   let visibleCount = 0;
   document.querySelectorAll(".card-produto").forEach((card) => {
+    const cardCategory = card.dataset.cat || "";
+    const cardPlatform = card.dataset.plat || "";
+    
     const matchesCategory =
       currentCategoryFilter === "todos" ||
-      card.dataset.cat === currentCategoryFilter;
+      cardCategory === currentCategoryFilter;
     const matchesPlatform =
       currentPlatformFilter === "todos" ||
-      card.dataset.plat === currentPlatformFilter;
+      cardPlatform === currentPlatformFilter;
 
     if (matchesCategory && matchesPlatform) {
       card.style.display = "block";
@@ -850,7 +874,7 @@ function applyFilters() {
     }
   });
   console.log(
-    `🔍 Filtros aplicados: categoria=${currentCategoryFilter}, plataforma=${currentPlatformFilter}. Visíveis: ${visibleCount}`,
+    `🔍 Filtros aplicados: categoria=${currentCategoryFilter}, plataforma=${currentPlatformFilter}. Visíveis: ${visibleCount}/${allLoadedProducts.length}`,
   );
 }
 
@@ -867,6 +891,7 @@ function applyDigitalFilters() {
 function filtrarProdutos(categoria) {
   currentCategoryFilter = categoria;
   console.log(`📂 Filtrando por categoria: ${categoria}`);
+  console.log(`📊 Total de produtos em memória: ${allLoadedProducts.length}`);
 
   // Atualizar visual dos botões de categoria
   document
@@ -875,6 +900,17 @@ function filtrarProdutos(categoria) {
       b.classList.toggle("ativo", b.dataset.cat === categoria);
     });
 
+  // Re-renderizar todos os produtos se mudar de categoria
+  if (allLoadedProducts.length > 0) {
+    PRODUCT_GRID.innerHTML = "";
+    allLoadedProducts.forEach((product) => {
+      PRODUCT_GRID.insertAdjacentHTML(
+        "beforeend",
+        createProductCardHtml(product),
+      );
+    });
+  }
+
   applyFilters();
 }
 
@@ -882,6 +918,7 @@ function filtrarPorPlataforma(plataforma) {
   currentPlatformFilter = plataforma;
   console.log(`🛒 Filtrando por plataforma: ${plataforma}`);
 
+  // Atualizar visual dos botões de plataforma
   document.querySelectorAll(".filtro-plataforma").forEach((b) => {
     b.classList.toggle("ativo", b.dataset.plat === plataforma);
   });
